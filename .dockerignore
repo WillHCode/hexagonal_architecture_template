@@ -1,0 +1,12 @@
+**/*.env
+**/*.env.*
+**/.idea
+**/bin
+**/build
+**/database
+**/.github
+**/.git
+**/.gitignore
+**/.gitattributes
+**/*.iml
+**/*.md

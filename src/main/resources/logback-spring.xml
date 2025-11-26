@@ -1,0 +1,53 @@
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <springProperty scope="context" name="appName"  source="spring.application.name"/>
+    <springProperty scope="context" name="rootLevel" source="logging.level.root"/>
+    <springProperty scope="context" name="logPath"   source="logging.file.path"/>
+    <springProperty scope="context" name="logName"   source="logging.file.name"/>
+
+    <!-- JSON Console Appender -->
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <contextName>${appName}</contextName>
+        <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+            <jsonFormatter class="ch.qos.logback.contrib.jackson.JacksonJsonFormatter"/>
+            <timestampFormat>${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}</timestampFormat>
+            <appendLineSeparator>true</appendLineSeparator>
+            <prettyPrint>false</prettyPrint>
+        </layout>
+    </appender>
+
+    <!-- JSON Rolling File Appender -->
+    <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${logPath}/${logName}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- daily rollover -->
+            <fileNamePattern>${logPath}/${logName}.%d{yyyy-MM-dd}.gz</fileNamePattern>
+            <!-- keep 30 days’ worth -->
+            <maxHistory>30</maxHistory>
+            <!-- total size cap (optional) -->
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+        <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+            <jsonFormatter class="ch.qos.logback.contrib.jackson.JacksonJsonFormatter"/>
+            <timestampFormat>${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}</timestampFormat>
+            <appendLineSeparator>true</appendLineSeparator>
+            <prettyPrint>false</prettyPrint>
+        </layout>
+    </appender>
+
+    <!-- Prod: JSON to console + file -->
+    <springProfile name="dev">
+        <root level="${rootLevel}">
+            <appender-ref ref="JSON_CONSOLE"/>
+            <appender-ref ref="JSON_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- Non-prod: plain console -->
+    <springProfile name="!dev">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <root level="${rootLevel}">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+</configuration>
